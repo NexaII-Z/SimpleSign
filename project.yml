@@ -7,9 +7,6 @@ options:
 packages:
   Zsign:
     path: Zsign
-  Vapor:
-    url: https://github.com/vapor/vapor
-    exactVersion: 4.104.0
   ZIPFoundation:
     url: https://github.com/weichsel/ZIPFoundation
     from: 0.9.19
@@ -20,12 +17,9 @@ targets:
     sources:
       - path: Sources
       - path: Assets
-      - path: Bundled
     dependencies:
       - package: Zsign
         product: ZsignSwift
-      - package: Vapor
-        product: Vapor
       - package: ZIPFoundation
         product: ZIPFoundation
     settings:
@@ -43,8 +37,6 @@ targets:
       properties:
         CFBundleDisplayName: SimpleSign
         UILaunchScreen: {}
-        UIBackgroundModes:
-          - audio
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         ITSAppUsesNonExemptEncryption: false

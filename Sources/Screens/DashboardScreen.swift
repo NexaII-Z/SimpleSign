@@ -3,13 +3,11 @@ import SwiftUI
 enum DashboardSheet: Identifiable {
     case newIdentity
     case resign(ImportedPackage)
-    case install(SignedBuild)
 
     var id: String {
         switch self {
         case .newIdentity: return "identity"
         case .resign(let package): return "resign-\(package.id)"
-        case .install(let build): return "install-\(build.id)"
         }
     }
 }
@@ -47,11 +45,7 @@ struct DashboardScreen: View {
                 case .newIdentity:
                     NewIdentitySheet()
                 case .resign(let package):
-                    ResignSheet(package: package) { build in
-                        sheet = .install(build)
-                    }
-                case .install(let build):
-                    InstallSheet(build: build)
+                    ResignSheet(package: package)
                 }
             }
             .alert("Couldn't read that file", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
@@ -121,14 +115,12 @@ struct DashboardScreen: View {
                             Text(build.identityLabel).font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Button("Install") { sheet = .install(build) }
+                        ShareLink(item: build.archive) { Text("Export") }
                             .buttonStyle(.borderedProminent)
                             .controlSize(.small)
                     }
                     .swipeActions {
                         Button(role: .destructive) { workspace.remove(build) } label: { Label("Delete", systemImage: "trash") }
-                        ShareLink(item: build.archive) { Label("Share", systemImage: "square.and.arrow.up") }
-                            .tint(.blue)
                     }
                 }
             }

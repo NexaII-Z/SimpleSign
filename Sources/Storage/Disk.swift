@@ -18,12 +18,6 @@ enum Disk {
         return url
     }()
 
-    static var tlsFolder: URL {
-        let url = base.appendingPathComponent("tls", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
-
     private static func bucketURL(_ bucket: Bucket) -> URL {
         let url = base.appendingPathComponent(bucket.rawValue, isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)

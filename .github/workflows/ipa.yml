@@ -17,14 +17,6 @@ jobs:
       - name: Get Zsign
         run: git clone --depth 1 --branch package https://github.com/khcrysalis/Zsign-Package Zsign
 
-      - name: Get install-server certificate
-        run: |
-          curl -fL -o Bundled/ota.crt https://backloop.dev/backloop.dev-cert.crt
-          curl -fL -o key-a.pem https://backloop.dev/backloop.dev-key.part1.pem
-          curl -fL -o key-b.pem https://backloop.dev/backloop.dev-key.part2.pem
-          cat key-a.pem key-b.pem > Bundled/ota.key
-          rm key-a.pem key-b.pem
-
       - name: Generate Xcode project
         run: |
           brew install xcodegen

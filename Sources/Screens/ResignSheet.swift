@@ -3,7 +3,6 @@ import PhotosUI
 
 struct ResignSheet: View {
     let package: ImportedPackage
-    let onInstall: (SignedBuild) -> Void
 
     @EnvironmentObject private var workspace: Workspace
     @Environment(\.dismiss) private var dismiss
@@ -15,9 +14,8 @@ struct ResignSheet: View {
     @State private var finished: SignedBuild?
     @State private var problem: String?
 
-    init(package: ImportedPackage, onInstall: @escaping (SignedBuild) -> Void) {
+    init(package: ImportedPackage) {
         self.package = package
-        self.onInstall = onInstall
         var starting = ResignPlan()
         starting.displayName = package.title
         starting.bundleID = package.bundleID
@@ -160,11 +158,8 @@ struct ResignSheet: View {
         Section("Done") {
             Label("\(build.title) is signed", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
-            Button { onInstall(build) } label: {
-                Label("Install", systemImage: "arrow.down.app")
-            }
             ShareLink(item: build.archive) {
-                Label("Share IPA", systemImage: "square.and.arrow.up")
+                Label("Export IPA", systemImage: "square.and.arrow.up")
             }
         }
     }

@@ -5,5 +5,3 @@ stage/
 Zsign/
 *.xcodeproj
 Generated/Info.plist
-Bundled/ota.crt
-Bundled/ota.key
