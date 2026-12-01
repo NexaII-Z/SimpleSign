@@ -1,42 +1,39 @@
+# SimpleSign
 
-<img src="https://github.com/user-attachments/assets/986892f9-c32f-448d-a24e-ba8659203fbf" height="200">
+An on-device iOS IPA signer. Add a certificate, upload an IPA, change its name, bundle ID, version or icon, sign it, and install it.
 
-# Ksign 
-[![GitHub Release](https://img.shields.io/github/v/release/nyasami/ksign?style=for-the-badge&color=3c94fc)](https://github.com/nyasami/ksign/releases/latest) 
-[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/nyasami/ksign/total?style=for-the-badge&color=6bc563)](https://github.com/nyasami/ksign/releases)
+## Build with GitHub Actions
 
-Yet another codesigning app, have you ever wondered what if Feather and Esign had a child?
+1. Push this repo to GitHub (branch `main`).
+2. The **IPA** workflow runs automatically, or start it from the Actions tab.
+3. Download `SimpleSign.ipa` from the Releases page (tag `latest`) or from the run's artifacts.
 
-## Why?
-Since Esign is end of service so people been moving to other signing apps, but Esign was a really big part of the community, so with the help of Feather as the base app, I tried to recreate Esign as close as possible so you guys can easier to get familiar and less app switching for smooth sideloading.
+The IPA is unsigned. Sign it once with any certificate you have, install it, and from then on use SimpleSign itself.
 
-Another reason is this app was built specifically for Khoindvn to share his certificates, allowing more people to access to sideloading without even have to buy a certificate!
+## Layout
 
-## Help
-You can create your Issue at [Issue](https://github.com/Nyasami/Ksign-public/issues), this will also be the place for you to request a new feature so feel free to make one!
+```
+Sources/
+  Entry/     app entry point
+  Domain/    certificate, package, build and signing-plan models
+  Storage/   on-disk records and the observable workspace
+  Engine/    IPA reading, Info.plist editing, re-signing (Zsign)
+  OTA/       local HTTPS install server
+  Screens/   SwiftUI screens
+  Shared/    small reusable views and helpers
+Assets/      app icon
+Bundled/     install-server certificate (fetched during the build)
+project.yml  XcodeGen project description
+```
 
-You can also join Ksign Discord [here](https://discord.gg/sfbZfQzVdQ) for better communication.
+## Signing
 
-## Download
-Go to [Releases](https://github.com/Nyasami/Ksign-public/releases) and download the newest ipa from there.
+Signing is done by [Zsign](https://github.com/khcrysalis/Zsign-Package), fetched at build time. Check its license before distributing the app or choosing a license for this repo.
 
-## Star History
+## Install
 
-<a href="https://www.star-history.com/?repos=nyasami%2Fksign&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyasami/ksign&type=date&theme=dark&legend=top-left&sealed_token=qF8r8F35jlacPKoDFdro6gYpDDUbVGloo-UPsBBqrAufefIWUZ7MY_TmH4j_UB2ailJBO_OYzkYV-jye9GlGJR-PfMID-XHRW52SHl--bD976zJlaiDwOA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyasami/ksign&type=date&legend=top-left&sealed_token=qF8r8F35jlacPKoDFdro6gYpDDUbVGloo-UPsBBqrAufefIWUZ7MY_TmH4j_UB2ailJBO_OYzkYV-jye9GlGJR-PfMID-XHRW52SHl--bD976zJlaiDwOA" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=nyasami/ksign&type=date&legend=top-left&sealed_token=qF8r8F35jlacPKoDFdro6gYpDDUbVGloo-UPsBBqrAufefIWUZ7MY_TmH4j_UB2ailJBO_OYzkYV-jye9GlGJR-PfMID-XHRW52SHl--bD976zJlaiDwOA" />
- </picture>
-</a>
+The app runs a small HTTPS server on the device and hands iOS an `itms-services://` link. `local.backloop.dev` resolves to `127.0.0.1` and has a public certificate. The certificate is bundled at build time and refreshed when you install, if you're online.
 
-## Special thanks
-- Feather by [claration](https://github.com/claration/Feather)  
+## Settings
 
-- Product manager Khoindvn
-
-- And you! for using the app ❤️
-
-## Disclaimer
-
-This project is maintained here, on GitHub. Releases are distributed here, on GitHub. We do not currently have a project website outside of this repository. Please make sure to avoid any sites that host our software as they are often malicious and are there to mislead to user.
+Change `PRODUCT_BUNDLE_IDENTIFIER` and `CFBundleDisplayName` in `project.yml`.

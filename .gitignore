@@ -1,6 +1,9 @@
 .DS_Store
-packages
-Payload
-*UserInterfaceState.xcuserstate
-xcuserdata/
-deps
+build/
+dist/
+stage/
+Zsign/
+*.xcodeproj
+Generated/Info.plist
+Bundled/ota.crt
+Bundled/ota.key

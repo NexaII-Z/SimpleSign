@@ -1,0 +1,69 @@
+name: IPA
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Zsign
+        run: git clone --depth 1 --branch package https://github.com/khcrysalis/Zsign-Package Zsign
+
+      - name: Get install-server certificate
+        run: |
+          curl -fL -o Bundled/ota.crt https://backloop.dev/backloop.dev-cert.crt
+          curl -fL -o key-a.pem https://backloop.dev/backloop.dev-key.part1.pem
+          curl -fL -o key-b.pem https://backloop.dev/backloop.dev-key.part2.pem
+          cat key-a.pem key-b.pem > Bundled/ota.key
+          rm key-a.pem key-b.pem
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compile
+        run: |
+          xcodebuild \
+            -project SimpleSign.xcodeproj \
+            -scheme SimpleSign \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES=NO
+
+      - name: Build IPA
+        run: |
+          mkdir -p stage/Payload dist
+          cp -R build/Build/Products/Release-iphoneos/SimpleSign.app stage/Payload/
+          chmod -R 755 stage/Payload/SimpleSign.app
+          (cd stage && zip -qr9 ../dist/SimpleSign.ipa Payload)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimpleSign-ipa
+          path: dist/SimpleSign.ipa
+
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag -y || true
+          gh release create latest dist/SimpleSign.ipa \
+            --title "Latest build" \
+            --notes "Unsigned IPA from commit ${{ github.sha }}. Sign it with your own certificate to install." \
+            --prerelease \
+            --target ${{ github.sha }}
